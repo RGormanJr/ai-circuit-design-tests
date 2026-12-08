@@ -184,8 +184,9 @@ In order. Each step names what it needs.
 Nothing was installed outside this repo by this setup. The one change outside it is in
 `~/.claude.json`: a `disabledMcpServers` list for this repo's entry, which turns off four
 connectors (see [How they were turned off](#how-they-were-turned-off)). The repo root also has a
-git-ignored `.claude/settings.local.json` that disables two plugins (see
-[Synced plugins](#synced-plugins-and-claudeai-skills)). The fresh install in step 1 would touch:
+git-ignored `.claude/settings.local.json` that disables two plugins and two skills (see
+[Synced plugins](#synced-plugins-and-claudeai-skills) and
+[User skills](#user-skills-claudeskills-268-entries)). The fresh install in step 1 would touch:
 
 | What | Where | Uninstall |
 |---|---|---|
@@ -280,10 +281,11 @@ It is **not a plain local tool**, though, and these are real risks for a test be
 ## Contamination
 
 What a `claude` session started in `adom-aiflow-tests/analyze-1/` or `generate-1/` would have
-besides AI Flow, at setup time (2026-12-08). After setup, two things were turned off for this
+besides AI Flow, at setup time (2026-12-08). After setup, three things were turned off for this
 repo:
 - the four KiCad-related connectors (see [How they were turned off](#how-they-were-turned-off))
 - the `partsplan` and `boardrepo` plugins (see [Synced plugins](#synced-plugins-and-claudeai-skills))
+- the two Codex routing skills (see [User skills](#user-skills-claudeskills-268-entries))
 
 Nothing else was turned off.
 
@@ -394,21 +396,45 @@ KiCad-related skills that are **not AI Flow** and that a run could pick up inste
 
 | Skill | What it is | Recommendation |
 |---|---|---|
-| `codex-adom-electrical-routing`, `codex-adom-ablation-routing` (from `adom/codex`) | Adom's routing and electrical-review guidance written for Codex: power pours, copper choke points, current-density maps | **Off** for both runs |
+| `codex-adom-electrical-routing`, `codex-adom-ablation-routing` (from `adom/codex`) | Adom's routing and electrical-review guidance written for Codex: power pours, copper choke points, current-density maps | **Turned off** for this repo (below) |
 | `adom-aiflow-jlcpcb` | AI Flow's separate JLCPCB ordering stage: JLCPCB BOM/CPL with rotation checks against JLCPCB's footprints, quote, order | **Decide.** The analysis prompt asks for JLCPCB BOM and pick-and-place files. This is the Adom tool for that job, but it is a separate package, not AI Flow. Its `order` steps place a real paid order only after a recorded human OK |
 | `molecule-pipeline`, `aiflow-molecule` | Adom "molecule" board format (scaffold pins). Not relevant to this design | Leave; unlikely to load |
 
-`skillOverrides` (as the other tools' run directories used) would go in each run directory's
-`.claude/settings.local.json`, for example:
+**Done:** the two Codex routing skills are off for this repo. They were added as
+`skillOverrides`, the setting the maintainer's runs used, to the same git-ignored repo-root
+`.claude/settings.local.json` that disables the two plugins. The file now reads:
 
 ```json
 {
-  "skillOverrides": { "codex-adom-electrical-routing": "off", "codex-adom-ablation-routing": "off" }
+  "enabledPlugins": {
+    "partsplan@synced": false,
+    "boardrepo@synced": false
+  },
+  "skillOverrides": {
+    "codex-adom-electrical-routing": "off",
+    "codex-adom-ablation-routing": "off"
+  }
 }
 ```
 
-This repo has no `.claude/settings.local.json` here (the maintainer's copy, with its
-overrides, is not in git), so nothing is overridden now. No such file was created.
+Checked by having a short headless session (`claude -p --model haiku --tools Skill`) call each
+skill:
+- **at the repo root:** Claude Code refused both, with `Skill codex-adom-electrical-routing is
+  disabled for model invocation in skillOverrides settings` (and the same for
+  `codex-adom-ablation-routing`);
+- **in `~/project`, outside the repo:** `Launching skill: codex-adom-ablation-routing`.
+
+Asking a model which skills it could see gave inconsistent answers, so that check was not used.
+
+The check ran at the repo root, not in a run directory, so that no setup transcript lands where
+`session_cost.py` looks. The file is the repo root's, and the plugin check above showed this
+file applies in both run directories.
+
+`skillOverrides` stops the skill from being listed and invoked. It does not hide the files: a
+run could still read `~/.claude/skills/codex-adom-*/SKILL.md` with the Read tool. Check the
+transcript for that.
+
+To undo: delete the `skillOverrides` block.
 
 ### `~/.claude/CLAUDE.md` (global, loaded in every session)
 
