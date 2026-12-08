@@ -181,8 +181,10 @@ In order. Each step names what it needs.
 
 ## Files touched outside this repo
 
-Nothing was installed or changed outside this repo by this setup. The fresh install in step 1
-would touch:
+Nothing was installed outside this repo by this setup. The one change outside it is in
+`~/.claude.json`: a `disabledMcpServers` list for this repo's entry, which turns off four
+connectors (see [How they were turned off](#how-they-were-turned-off)). The fresh install in
+step 1 would touch:
 
 | What | Where | Uninstall |
 |---|---|---|
@@ -277,11 +279,13 @@ It is **not a plain local tool**, though, and these are real risks for a test be
 ## Contamination
 
 What a `claude` session started in `adom-aiflow-tests/analyze-1/` or `generate-1/` would have
-besides AI Flow, at setup time (2026-12-08). Nothing was turned off by the setup session.
+besides AI Flow, at setup time (2026-12-08). After setup, the four KiCad-related connectors
+below were turned off for this repo (see [How they were turned off](#how-they-were-turned-off)).
+Nothing else was turned off.
 
 ### claude.ai connectors (MCP)
 
-From `claude mcp list` in `analyze-1/`, all connected:
+From `claude mcp list` in `analyze-1/`, all connected at setup time:
 
 | Connector | What a run could use it for instead of AI Flow | Recommendation |
 |---|---|---|
@@ -292,16 +296,41 @@ From `claude mcp list` in `analyze-1/`, all connected:
 | Parallel Search (two entries) | Web search and fetch | Leave on: plain web access, which the other tools' runs also had |
 | Claude Docs, Dropbox, Google Drive/Docs/Sheets/Slides, Fastmail, Spotify (connected); Gmail, Google Calendar, Microsoft 365, FlightSeatMap (need auth) | Nothing KiCad-related | Leave |
 
-**How to turn them off:**
+#### How they were turned off
 
-- **Per project, from Claude Code:** start `claude` in each run directory, run `/mcp`, and
-  disable `claude.ai EasyGerber`, `claude.ai boardrepo`, `claude.ai PCB Parts`,
-  `claude.ai partsplan`, `plugin:boardrepo:boardrepo` and `plugin:partsplan:partsplan`.
-  Claude Code stores this per project directory in `~/.claude.json`. Check from the run
-  directory with `claude mcp list`, which should show them as disabled. This was not tested
-  for claude.ai connectors here.
-- **Account-wide:** turn the connectors off in claude.ai → Settings → Connectors. This affects
-  every Claude session on the account until they are turned back on.
+Six servers were turned off **for this repo only**: `claude.ai EasyGerber`, `claude.ai boardrepo`,
+`claude.ai PCB Parts`, `claude.ai partsplan`, `plugin:boardrepo:boardrepo` and
+`plugin:partsplan:partsplan`. That is the same setting `/mcp` → Disable writes: the project's
+`disabledMcpServers` list in `~/.claude.json`.
+
+- **It is keyed by the git root, not the run directory.** An entry under
+  `.../adom-aiflow-tests/analyze-1` had no effect. The working entry is under
+  `/home/adom/project/ai-circuit-design-tests`, so it covers both run directories and also any
+  session started anywhere in this repo.
+- It was written with a small Python edit of `~/.claude.json`. A backup was made first, and the
+  edit was checked with `claude mcp list` from both run directories:
+
+  ```
+  claude.ai partsplan - ⊘ Disabled for this project (re-enable via /mcp)
+  claude.ai PCB Parts - ⊘ Disabled for this project (re-enable via /mcp)
+  claude.ai boardrepo - ⊘ Disabled for this project (re-enable via /mcp)
+  claude.ai EasyGerber - ⊘ Disabled for this project (re-enable via /mcp)
+  plugin:partsplan:partsplan - ⊘ Disabled for this project (re-enable via /mcp)
+  plugin:boardrepo:boardrepo - ⊘ Disabled for this project (re-enable via /mcp)
+  ```
+
+  The other connectors stay connected, and the connectors are still on in every other folder
+  and in claude.ai.
+
+**To turn them back on:** in a `claude` session in this repo, run `/mcp` and enable each one.
+Or remove the `disabledMcpServers` key from the `/home/adom/project/ai-circuit-design-tests`
+entry in `~/.claude.json`.
+
+The synced plugins' **skills** (`boardrepo:boardrepo`, `partsplan:circuit-review`,
+`partsplan:partsplan-datasheets`) are not affected by this setting. See the next section.
+
+An account-wide alternative: turn the connectors off in claude.ai → Settings → Connectors. That
+affects every Claude session on the account until they are turned back on.
 
 ### Synced plugins and claude.ai skills
 
