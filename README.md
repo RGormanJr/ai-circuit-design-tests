@@ -51,6 +51,7 @@ For a quick look at what a run produced, start with its `executive_summary.md`.
 | [`kicad-ai-assistant-tests/`](kicad-ai-assistant-tests/) | [KiCad-AI-Assistant](https://github.com/paul356/KiCad-AI-Assistant) | Hybrid |
 | [`kicad-harness-tests/`](kicad-harness-tests/) | [kicad-harness](https://github.com/zxkmm/kicad-harness) | Hybrid |
 | [`boardforge-tests/`](boardforge-tests/) | [boardforge](https://github.com/devbisme/boardforge) | Generator |
+| [`adom-aiflow-tests/`](adom-aiflow-tests/) | [Adom AI Flow](https://wiki.adom.inc/adom/adom-aiflow) | Hybrid |
 | [`null-tests/`](null-tests/) | None: Claude Code (Opus 5.5) with no KiCad-specific MCP servers, skills or plugins; a baseline | Hybrid |
 
 Each generator's `README.md` describes the tool, why it was chosen, the prompt(s) it was given,
