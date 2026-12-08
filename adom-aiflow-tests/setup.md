@@ -183,8 +183,9 @@ In order. Each step names what it needs.
 
 Nothing was installed outside this repo by this setup. The one change outside it is in
 `~/.claude.json`: a `disabledMcpServers` list for this repo's entry, which turns off four
-connectors (see [How they were turned off](#how-they-were-turned-off)). The fresh install in
-step 1 would touch:
+connectors (see [How they were turned off](#how-they-were-turned-off)). The repo root also has a
+git-ignored `.claude/settings.local.json` that disables two plugins (see
+[Synced plugins](#synced-plugins-and-claudeai-skills)). The fresh install in step 1 would touch:
 
 | What | Where | Uninstall |
 |---|---|---|
@@ -279,8 +280,11 @@ It is **not a plain local tool**, though, and these are real risks for a test be
 ## Contamination
 
 What a `claude` session started in `adom-aiflow-tests/analyze-1/` or `generate-1/` would have
-besides AI Flow, at setup time (2026-12-08). After setup, the four KiCad-related connectors
-below were turned off for this repo (see [How they were turned off](#how-they-were-turned-off)).
+besides AI Flow, at setup time (2026-12-08). After setup, two things were turned off for this
+repo:
+- the four KiCad-related connectors (see [How they were turned off](#how-they-were-turned-off))
+- the `partsplan` and `boardrepo` plugins (see [Synced plugins](#synced-plugins-and-claudeai-skills))
+
 Nothing else was turned off.
 
 ### claude.ai connectors (MCP)
@@ -327,7 +331,8 @@ Or remove the `disabledMcpServers` key from the `/home/adom/project/ai-circuit-d
 entry in `~/.claude.json`.
 
 The synced plugins' **skills** (`boardrepo:boardrepo`, `partsplan:circuit-review`,
-`partsplan:partsplan-datasheets`) are not affected by this setting. See the next section.
+`partsplan:partsplan-datasheets`) are not affected by this setting. The plugins themselves were
+turned off separately; see the next section.
 
 An account-wide alternative: turn the connectors off in claude.ai → Settings → Connectors. That
 affects every Claude session on the account until they are turned back on.
@@ -341,10 +346,41 @@ The session also lists claude.ai account skills under `anthropic-skills:`. Two o
 relevant here: `anthropic-skills:circuit-sim` (circuit simulation) and
 `anthropic-skills:electronics-bom-sourcing` (BOM sourcing).
 
-Recommendation: disable `partsplan@synced` and `boardrepo@synced` for the runs (Claude Code's
-`/plugin` menu, or uninstall them in claude.ai's plugin settings). Turn off
-`anthropic-skills:circuit-sim` and `anthropic-skills:electronics-bom-sourcing` in claude.ai's
-skill settings. `ESP32@synced` and `pdf-viewer@synced` are harmless for this design.
+**Done: `partsplan@synced` and `boardrepo@synced` are disabled for this repo.** That takes
+their skills (`partsplan:circuit-review`, `partsplan:partsplan-datasheets`,
+`boardrepo:boardrepo`) out of the runs, along with the plugins' own MCP servers. Commands, run
+from `analyze-1/`:
+
+```bash
+claude plugin disable partsplan@synced --scope local
+claude plugin disable boardrepo@synced --scope local
+```
+
+Claude Code wrote this to the **repo root's** `.claude/settings.local.json`, not the run
+directory's, so it covers both run directories:
+
+```json
+{
+  "enabledPlugins": {
+    "partsplan@synced": false,
+    "boardrepo@synced": false
+  }
+}
+```
+
+Git ignores that file (`**/.claude/settings.local.json` in `~/.config/git/ignore`), so it is not
+in the repo. Checked with `claude plugin list`:
+- in both `analyze-1/` and `generate-1/`, both plugins are `✘ disabled`;
+- in `~/project` (outside this repo), both are still `✔ loaded`.
+
+To undo: `claude plugin enable partsplan@synced --scope local`, and the same for
+`boardrepo@synced`, from inside this repo. Or delete those two lines from the file.
+
+Still on, by choice:
+- `ESP32@synced` and `pdf-viewer@synced`: harmless for this design.
+- `anthropic-skills:circuit-sim` and `anthropic-skills:electronics-bom-sourcing`: claude.ai
+  account skills. They are switched on and off in claude.ai's skill settings, which affects
+  the whole account. Turn them off there if the runs should not have them.
 
 ### User skills (`~/.claude/skills/`, 268 entries)
 
