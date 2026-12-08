@@ -397,7 +397,7 @@ KiCad-related skills that are **not AI Flow** and that a run could pick up inste
 | Skill | What it is | Recommendation |
 |---|---|---|
 | `codex-adom-electrical-routing`, `codex-adom-ablation-routing` (from `adom/codex`) | Adom's routing and electrical-review guidance written for Codex: power pours, copper choke points, current-density maps | **Turned off** for this repo (below) |
-| `adom-aiflow-jlcpcb` | AI Flow's separate JLCPCB ordering stage: JLCPCB BOM/CPL with rotation checks against JLCPCB's footprints, quote, order | **Decide.** The analysis prompt asks for JLCPCB BOM and pick-and-place files. This is the Adom tool for that job, but it is a separate package, not AI Flow. Its `order` steps place a real paid order only after a recorded human OK |
+| `adom-aiflow-jlcpcb` | AI Flow's separate JLCPCB ordering stage: JLCPCB BOM/CPL with rotation checks against JLCPCB's footprints, quote, order | **Kept on** for both runs (decided 2026-12-08). The analysis prompt asks for JLCPCB BOM and pick-and-place files, and this is the Adom tool for that job, although it is a separate package, not AI Flow. Note in each run's README whether it was used. Its `order` steps place a real paid order only after a recorded human OK |
 | `molecule-pipeline`, `aiflow-molecule` | Adom "molecule" board format (scaffold pins). Not relevant to this design | Leave; unlikely to load |
 
 **Done:** the two Codex routing skills are off for this repo. They were added as
